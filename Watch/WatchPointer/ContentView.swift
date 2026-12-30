@@ -52,6 +52,7 @@ struct ContentView: View {
                         .frame(maxHeight: .infinity)
                     HStack(spacing: 6) {
                         PadButton(symbol: "chevron.left") { clicks += 1; pointer.send(.slide, -1) }
+                        PadButton(symbol: "scribble", tint: pointer.trace ? .red : .gray) { pointer.trace.toggle() }
                         PadButton(symbol: "chevron.right") { clicks += 1; pointer.send(.slide, 1) }
                     }
                     .frame(height: 52)
@@ -111,6 +112,7 @@ struct ContentView: View {
         .sensoryFeedback(.impact(weight: .light), trigger: clicks)
         .sensoryFeedback(.success, trigger: centers)
         .sensoryFeedback(.selection, trigger: pointer.paused)
+        .sensoryFeedback(.selection, trigger: pointer.trace)
         .sensoryFeedback(trigger: pointer.connected) { _, now in now ? .start : .stop }
     }
 }

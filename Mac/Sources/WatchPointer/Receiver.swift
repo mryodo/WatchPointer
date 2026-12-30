@@ -34,7 +34,7 @@ let fallbackRewind = 0.1
 /// `.info`: [kind, JSON] describing the watch (see WatchInfo), not the fixed 5 bytes.
 /// `.drag`: a = 1 grab (mouse down), 0 drop (mouse up).
 /// Clicks and drags may add the same UInt16 ms time as `.aim`: when the thumb touched down (or lifted, for a drop).
-/// `.present`: a = 1 presentation mode on, 0 off. `.slide`: a = 1 next, -1 previous. `.laser`: a = 1 on, 0 off;
+/// `.present`: a = 1 presentation mode on, 0 off. `.slide`: a = 1 next, -1 previous. `.laser`: a = 1 on, 0 off; b = 1 leave a fading trace;
 /// while on, aim moves a red dot instead of the cursor.
 enum Kind: UInt8 {
     case aim = 0, leftClick = 1, rightClick = 2, scroll = 3, center = 4, pause = 5, info = 6, drag = 7
@@ -191,7 +191,10 @@ final class Receiver: NSObject, CBPeripheralManagerDelegate {
         case .slide: key(a > 0 ? 124 : 123) // → / ←: next / previous in Keynote, PowerPoint, Preview, browsers
         case .laser:
             laserOn = a != 0
-            if !laserOn { DispatchQueue.main.async { [laser] in laser.show(at: nil) } }
+            let trace = b != 0
+            DispatchQueue.main.async { [laser, laserOn] in
+                if laserOn { laser.tracing = trace } else { laser.show(at: nil) }
+            }
         case .scroll:
             CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: Int32(a), wheel2: 0, wheel3: 0)?
                 .post(tap: .cghidEventTap)

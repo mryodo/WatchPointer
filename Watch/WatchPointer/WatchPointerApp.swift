@@ -22,7 +22,7 @@ struct WatchPointerApp: App {
 /// `.info`: [kind, JSON] with the watch's model id, watchOS, battery and name (not the fixed 5 bytes).
 /// `.drag`: a = 1 grab (mouse down), 0 drop (mouse up).
 /// Clicks and drags may add the same UInt16 ms time as `.aim`: when the thumb touched down (or lifted, for a drop).
-/// `.present`: a = 1 presentation mode on, 0 off. `.slide`: a = 1 next, -1 previous. `.laser`: a = 1 on, 0 off;
+/// `.present`: a = 1 presentation mode on, 0 off. `.slide`: a = 1 next, -1 previous. `.laser`: a = 1 on, 0 off; b = 1 leave a fading trace;
 /// while on, aim moves a red dot instead of the cursor.
 enum Kind: UInt8 {
     case aim = 0, leftClick = 1, rightClick = 2, scroll = 3, center = 4, pause = 5, info = 6, drag = 7
@@ -93,7 +93,12 @@ final class Pointer: NSObject, ObservableObject, CBCentralManagerDelegate, CBPer
     func setLaser(_ on: Bool) {
         guard on != laser else { return }
         laser = on
-        send(.laser, on ? 1 : 0)
+        send(.laser, on ? 1 : 0, trace ? 1 : 0)
+    }
+
+    /// The laser draws its path on the Mac, which fades a moment after you let go.
+    @Published var trace = UserDefaults.standard.bool(forKey: "laserTrace") {
+        didSet { UserDefaults.standard.set(trace, forKey: "laserTrace") }
     }
 
     private func recenter() {
